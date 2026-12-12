@@ -1,0 +1,45 @@
+
+name: Build Sachin AI APK
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Extract Android Project
+        run: |
+          mkdir project
+          unzip -q Sachin-AI-studio-folder.zip -d project
+          chmod +x project/Sachin-AI-studio/gradlew
+
+      - name: Build APK
+        run: |
+          project/Sachin-AI-studio/gradlew \
+            -p project/Sachin-AI-studio \
+            assembleDebug
+
+      - name: Download APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sachin-AI-APK
+          path: project/Sachin-AI-studio/app/build/outputs/apk/debug/*.apk
+          
